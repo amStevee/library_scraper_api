@@ -22,23 +22,23 @@ jest.unstable_mockModule("puppeteer-extra-plugin-stealth", () => ({
   default: jest.fn(() => ({})),
 }));
 jest.unstable_mockModule(
-  "../src/v2/infrastructure/network/outboundAccessProvider.js",
+  "../src/infrastructure/network/outboundAccessProvider.js",
   () => ({
     outboundAccessService: { getProxyUrl: mockGetProxyUrl },
   }),
 );
 jest.unstable_mockModule(
-  "../src/v2/infrastructure/storage/storageProvider.js",
+  "../src/infrastructure/storage/storageProvider.js",
   () => ({
     storageService: {},
   }),
 );
-jest.unstable_mockModule("../src/v2/infrastructure/api/apiProvider.js", () => ({
+jest.unstable_mockModule("../src/infrastructure/api/apiProvider.js", () => ({
   apiService: {},
 }));
 
 const { PuppeteerProvider } = await import(
-  "../src/v2/infrastructure/browser/providers/puppeteer.js"
+  "../src/infrastructure/browser/providers/puppeteer.js"
 );
 
 describe("PuppeteerProvider", () => {

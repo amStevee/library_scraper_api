@@ -3,14 +3,11 @@ import { Readable } from "node:stream";
 
 const mockScrapPage = jest.fn();
 
-jest.unstable_mockModule(
-  "../src/v2/services/scraping/scrapingService.js",
-  () => ({
-    scrapPage: mockScrapPage,
-  }),
-);
+jest.unstable_mockModule("../src/services/scraping/scrapingService.js", () => ({
+  scrapPage: mockScrapPage,
+}));
 
-const { default: app } = await import("../src/v2/app.js");
+const { default: app } = await import("../src/app.js");
 
 let server;
 let baseUrl;
