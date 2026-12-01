@@ -7,6 +7,7 @@ import { storageService } from "../../storage/storageProvider.js";
 import { apiService } from "../../api/apiProvider.js";
 import { outboundAccessService } from "../../network/outboundAccessProvider.js";
 import { normalizeFileName } from "../../../lib/utils.js";
+import chromium from "@sparticuz/chromium";
 
 import chromeApp from "puppeteer-extra-plugin-stealth/evasions/chrome.app/index.js";
 import chromeCsi from "puppeteer-extra-plugin-stealth/evasions/chrome.csi/index.js";
@@ -51,22 +52,29 @@ export class PuppeteerProvider {
 
   async lunchBrowserPage() {
     let browser;
+
     try {
       console.log(`launching browser....`);
       const proxyUrl = await outboundAccessService.getProxyUrl();
+      const isVercel = Boolean(process.env.VERCEL);
+
+      const customArgs = [
+        "--no-sandbox",
+        "--disable-gpu",
+        "--enable-webgl",
+        "--unhandle-rejections=strict",
+        `--proxy-server=${proxyUrl}`,
+        "--proxy-bypass-list=<-loopback>",
+        "--disable-quic",
+        "--force-webrtc-ip-handling-policy=disable_non_proxied_udp",
+      ];
+
       browser = await puppeteer.launch({
-        headless: true,
-        // executablePath: `C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe`,
-        args: [
-          "--no-sandbox",
-          "--disable-gpu",
-          "--enable-webgl",
-          "--unhandle-rejections=strict",
-          `--proxy-server=${proxyUrl}`,
-          "--proxy-bypass-list=<-loopback>",
-          "--disable-quic",
-          "--force-webrtc-ip-handling-policy=disable_non_proxied_udp",
-        ],
+        headless: isVercel ? chromium.headless : true,
+        executablePath: isVercel
+          ? await chromium.executablePath()
+          : `C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe`,
+        args: isVercel ? [...chromium.args, ...customArgs] : customArgs,
         defaultViewport: null,
       });
 
