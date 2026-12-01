@@ -18,7 +18,8 @@
     "web scraper",
     "node.js",
     "cheerio",
-    "puppeteer"
+    "puppeteer",
+    "api"
   ],
   "author": "Steven Anongo",
   "license": "ISC",
