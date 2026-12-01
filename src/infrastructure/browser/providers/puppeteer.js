@@ -2,29 +2,28 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { pipeline } from "node:stream/promises";
 import puppeteer from "puppeteer-extra";
-import stealthPlugin from "puppeteer-extra-plugin-stealth";
+import StealthPlugin from "puppeteer-extra-plugin-stealth";
 import { storageService } from "../../storage/storageProvider.js";
 import { apiService } from "../../api/apiProvider.js";
 import { outboundAccessService } from "../../network/outboundAccessProvider.js";
 import { normalizeFileName } from "../../../lib/utils.js";
 
-
-import chromeApp from 'puppeteer-extra-plugin-stealth/evasions/chrome.app/index.js';
-import chromeCsi from 'puppeteer-extra-plugin-stealth/evasions/chrome.csi/index.js';
-import chromeLoadTimes from 'puppeteer-extra-plugin-stealth/evasions/chrome.loadTimes/index.js';
-import chromeRuntime from 'puppeteer-extra-plugin-stealth/evasions/chrome.runtime/index.js';
-import defaultArgs from 'puppeteer-extra-plugin-stealth/evasions/defaultArgs/index.js';
-import iframeContentWindow from 'puppeteer-extra-plugin-stealth/evasions/iframe.contentWindow/index.js';
-import mediaCodecs from 'puppeteer-extra-plugin-stealth/evasions/media.codecs/index.js';
-import navigatorHardwareConcurrency from 'puppeteer-extra-plugin-stealth/evasions/navigator.hardwareConcurrency/index.js';
-import navigatorLanguages from 'puppeteer-extra-plugin-stealth/evasions/navigator.languages/index.js';
-import navigatorPermissions from 'puppeteer-extra-plugin-stealth/evasions/navigator.permissions/index.js';
-import navigatorPlugins from 'puppeteer-extra-plugin-stealth/evasions/navigator.plugins/index.js';
-import navigatorWebdriver from 'puppeteer-extra-plugin-stealth/evasions/navigator.webdriver/index.js';
-import sourceurl from 'puppeteer-extra-plugin-stealth/evasions/sourceurl/index.js';
-import userAgentOverride from 'puppeteer-extra-plugin-stealth/evasions/user-agent-override/index.js';
-import webglVendor from 'puppeteer-extra-plugin-stealth/evasions/webgl.vendor/index.js';
-import windowOuterdimensions from 'puppeteer-extra-plugin-stealth/evasions/window.outerdimensions/index.js';
+import chromeApp from "puppeteer-extra-plugin-stealth/evasions/chrome.app/index.js";
+import chromeCsi from "puppeteer-extra-plugin-stealth/evasions/chrome.csi/index.js";
+import chromeLoadTimes from "puppeteer-extra-plugin-stealth/evasions/chrome.loadTimes/index.js";
+import chromeRuntime from "puppeteer-extra-plugin-stealth/evasions/chrome.runtime/index.js";
+import defaultArgs from "puppeteer-extra-plugin-stealth/evasions/defaultArgs/index.js";
+import iframeContentWindow from "puppeteer-extra-plugin-stealth/evasions/iframe.contentWindow/index.js";
+import mediaCodecs from "puppeteer-extra-plugin-stealth/evasions/media.codecs/index.js";
+import navigatorHardwareConcurrency from "puppeteer-extra-plugin-stealth/evasions/navigator.hardwareConcurrency/index.js";
+import navigatorLanguages from "puppeteer-extra-plugin-stealth/evasions/navigator.languages/index.js";
+import navigatorPermissions from "puppeteer-extra-plugin-stealth/evasions/navigator.permissions/index.js";
+import navigatorPlugins from "puppeteer-extra-plugin-stealth/evasions/navigator.plugins/index.js";
+import navigatorWebdriver from "puppeteer-extra-plugin-stealth/evasions/navigator.webdriver/index.js";
+import sourceurl from "puppeteer-extra-plugin-stealth/evasions/sourceurl/index.js";
+import userAgentOverride from "puppeteer-extra-plugin-stealth/evasions/user-agent-override/index.js";
+import webglVendor from "puppeteer-extra-plugin-stealth/evasions/webgl.vendor/index.js";
+import windowOuterdimensions from "puppeteer-extra-plugin-stealth/evasions/window.outerdimensions/index.js";
 
 // CRITICAL: Must pass { enabledEvasions: new Set() } so puppeteer-extra doesn't dynamically require() them
 puppeteer.use(StealthPlugin({ enabledEvasions: new Set() }));
@@ -84,7 +83,10 @@ export class PuppeteerProvider {
         try {
           await browser.close();
         } catch (closeError) {
-          console.error("Failed to close browser after launch error:", closeError);
+          console.error(
+            "Failed to close browser after launch error:",
+            closeError,
+          );
         }
       }
       console.error(error);
@@ -126,9 +128,7 @@ export class PuppeteerProvider {
 
       const hrefs = [
         ...new Set(
-          await page.$$eval("a[href]", (anchors) =>
-            anchors.map((a) => a.href),
-          ),
+          await page.$$eval("a[href]", (anchors) => anchors.map((a) => a.href)),
         ),
       ];
 
@@ -139,7 +139,10 @@ export class PuppeteerProvider {
         try {
           await page.browser().close();
         } catch (closeError) {
-          console.error("Failed to close browser after crawl error:", closeError);
+          console.error(
+            "Failed to close browser after crawl error:",
+            closeError,
+          );
         }
       }
 
@@ -171,7 +174,6 @@ export class PuppeteerProvider {
         .map(({ name, value }) => `${name}=${value}`)
         .join("; ");
     }
-
 
     let response;
     try {
@@ -208,7 +210,10 @@ export class PuppeteerProvider {
       try {
         await fs.rm(filePath, { force: true });
       } catch (cleanupError) {
-        console.error(`Failed to remove partial download ${filePath}:`, cleanupError);
+        console.error(
+          `Failed to remove partial download ${filePath}:`,
+          cleanupError,
+        );
       }
       throw error;
     }
