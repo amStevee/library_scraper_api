@@ -1,7 +1,8 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { pipeline } from "node:stream/promises";
-import puppeteer from "puppeteer-extra";
+import puppeteerCore from "puppeteer-core";
+import { addExtra } from "puppeteer-extra";
 import StealthPlugin from "puppeteer-extra-plugin-stealth";
 import { storageService } from "../../storage/storageProvider.js";
 import { apiService } from "../../api/apiProvider.js";
@@ -27,6 +28,8 @@ import sourceurl from "puppeteer-extra-plugin-stealth/evasions/sourceurl/index.j
 import userAgentOverride from "puppeteer-extra-plugin-stealth/evasions/user-agent-override/index.js";
 import webglVendor from "puppeteer-extra-plugin-stealth/evasions/webgl.vendor/index.js";
 import windowOuterdimensions from "puppeteer-extra-plugin-stealth/evasions/window.outerdimensions/index.js";
+
+const puppeteer = addExtra(puppeteerCore);
 
 puppeteer.use(userPreferences());
 puppeteer.use(userDataDir());
@@ -63,12 +66,19 @@ export class PuppeteerProvider {
       const proxyUrl = await outboundAccessService.getProxyUrl();
       const isVercel = Boolean(process.env.VERCEL);
 
-      const customArgs = [
-        ...chromium.args,
+      const baseArgs = [
         `--proxy-server=${proxyUrl}`,
         "--proxy-bypass-list=<-loopback>",
         "--disable-quic",
         "--force-webrtc-ip-handling-policy=disable_non_proxied_udp",
+      ];
+
+      const localArgs = [
+        "--no-sandbox",
+        "--disable-gpu",
+        "--enable-webgl",
+        "--unhandle-rejections=strict",
+        ...baseArgs,
       ];
 
       browser = await puppeteer.launch({
@@ -76,7 +86,7 @@ export class PuppeteerProvider {
         executablePath: isVercel
           ? await chromium.executablePath()
           : `C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe`,
-        args: isVercel ? [...chromium.args, ...customArgs] : customArgs,
+        args: isVercel ? [...chromium.args, ...baseArgs] : localArgs,
         defaultViewport: null,
       });
 
