@@ -8,6 +8,9 @@ import { apiService } from "../../api/apiProvider.js";
 import { outboundAccessService } from "../../network/outboundAccessProvider.js";
 import { normalizeFileName } from "../../../lib/utils.js";
 import chromium from "@sparticuz/chromium";
+import userPreferences from "puppeteer-extra-plugin-user-preferences";
+import userDataDir from "puppeteer-extra-plugin-user-data-dir";
+
 
 import chromeApp from "puppeteer-extra-plugin-stealth/evasions/chrome.app/index.js";
 import chromeCsi from "puppeteer-extra-plugin-stealth/evasions/chrome.csi/index.js";
@@ -25,6 +28,9 @@ import sourceurl from "puppeteer-extra-plugin-stealth/evasions/sourceurl/index.j
 import userAgentOverride from "puppeteer-extra-plugin-stealth/evasions/user-agent-override/index.js";
 import webglVendor from "puppeteer-extra-plugin-stealth/evasions/webgl.vendor/index.js";
 import windowOuterdimensions from "puppeteer-extra-plugin-stealth/evasions/window.outerdimensions/index.js";
+
+puppeteer.use(userPreferences());
+puppeteer.use(userDataDir());
 
 // CRITICAL: Must pass { enabledEvasions: new Set() } so puppeteer-extra doesn't dynamically require() them
 puppeteer.use(StealthPlugin({ enabledEvasions: new Set() }));
