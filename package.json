@@ -5,7 +5,6 @@
   "main": "index.js",
   "scripts": {
     "start": "node ./src/index.js",
-    "postinstall": "pnpm exec puppeteer browsers install chrome",
     "test": "node --experimental-vm-modules ./node_modules/jest/bin/jest.js --runInBand"
   },
   "jest": {
@@ -33,6 +32,7 @@
   "packageManager": "pnpm@12.14.0",
   "type": "module",
   "dependencies": {
+    "@sparticuz/chromium": "^158.0.0",
     "archiver": "8.0.0",
     "axios": "^1.20.0",
     "cheerio": "^1.2.0",
@@ -43,11 +43,13 @@
     "helmet": "^8.3.0",
     "ipaddr.js": "1.9.1",
     "morgan": "^1.12.1",
+    "puppeteer-core": "^25.19.0",
     "puppeteer-extra": "^3.3.6",
-    "puppeteer-extra-plugin-stealth": "^2.11.2"
+    "puppeteer-extra-plugin-stealth": "^2.11.2",
+    "puppeteer-extra-plugin-user-data-dir": "^2.4.1",
+    "puppeteer-extra-plugin-user-preferences": "^2.4.1"
   },
   "devDependencies": {
-    "jest": "^30.5.2",
-    "puppeteer": "^25.14.0"
+    "jest": "^30.5.2"
   }
 }

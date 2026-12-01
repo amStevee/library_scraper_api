@@ -1,50 +1,13 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { pipeline } from "node:stream/promises";
-import puppeteer from "puppeteer-extra";
-import stealthPlugin from "puppeteer-extra-plugin-stealth";
 import { storageService } from "../../storage/storageProvider.js";
 import { apiService } from "../../api/apiProvider.js";
 import { outboundAccessService } from "../../network/outboundAccessProvider.js";
 import { normalizeFileName } from "../../../lib/utils.js";
+import chromium from "@sparticuz/chromium";
+import puppeteer from "../stealth.js";
 
-
-import chromeApp from 'puppeteer-extra-plugin-stealth/evasions/chrome.app/index.js';
-import chromeCsi from 'puppeteer-extra-plugin-stealth/evasions/chrome.csi/index.js';
-import chromeLoadTimes from 'puppeteer-extra-plugin-stealth/evasions/chrome.loadTimes/index.js';
-import chromeRuntime from 'puppeteer-extra-plugin-stealth/evasions/chrome.runtime/index.js';
-import defaultArgs from 'puppeteer-extra-plugin-stealth/evasions/defaultArgs/index.js';
-import iframeContentWindow from 'puppeteer-extra-plugin-stealth/evasions/iframe.contentWindow/index.js';
-import mediaCodecs from 'puppeteer-extra-plugin-stealth/evasions/media.codecs/index.js';
-import navigatorHardwareConcurrency from 'puppeteer-extra-plugin-stealth/evasions/navigator.hardwareConcurrency/index.js';
-import navigatorLanguages from 'puppeteer-extra-plugin-stealth/evasions/navigator.languages/index.js';
-import navigatorPermissions from 'puppeteer-extra-plugin-stealth/evasions/navigator.permissions/index.js';
-import navigatorPlugins from 'puppeteer-extra-plugin-stealth/evasions/navigator.plugins/index.js';
-import navigatorWebdriver from 'puppeteer-extra-plugin-stealth/evasions/navigator.webdriver/index.js';
-import sourceurl from 'puppeteer-extra-plugin-stealth/evasions/sourceurl/index.js';
-import userAgentOverride from 'puppeteer-extra-plugin-stealth/evasions/user-agent-override/index.js';
-import webglVendor from 'puppeteer-extra-plugin-stealth/evasions/webgl.vendor/index.js';
-import windowOuterdimensions from 'puppeteer-extra-plugin-stealth/evasions/window.outerdimensions/index.js';
-
-// CRITICAL: Must pass { enabledEvasions: new Set() } so puppeteer-extra doesn't dynamically require() them
-puppeteer.use(StealthPlugin({ enabledEvasions: new Set() }));
-
-puppeteer.use(chromeApp());
-puppeteer.use(chromeCsi());
-puppeteer.use(chromeLoadTimes());
-puppeteer.use(chromeRuntime());
-puppeteer.use(defaultArgs());
-puppeteer.use(iframeContentWindow());
-puppeteer.use(mediaCodecs());
-puppeteer.use(navigatorHardwareConcurrency());
-puppeteer.use(navigatorLanguages());
-puppeteer.use(navigatorPermissions());
-puppeteer.use(navigatorPlugins());
-puppeteer.use(navigatorWebdriver());
-puppeteer.use(sourceurl());
-puppeteer.use(userAgentOverride());
-puppeteer.use(webglVendor());
-puppeteer.use(windowOuterdimensions());
 
 export class PuppeteerProvider {
   connectionFailCount = 0;
@@ -52,22 +15,33 @@ export class PuppeteerProvider {
 
   async lunchBrowserPage() {
     let browser;
+
     try {
       console.log(`launching browser....`);
       const proxyUrl = await outboundAccessService.getProxyUrl();
+      const isVercel = Boolean(process.env.VERCEL);
+
+      const baseArgs = [
+        `--proxy-server=${proxyUrl}`,
+        "--proxy-bypass-list=<-loopback>",
+        "--disable-quic",
+        "--force-webrtc-ip-handling-policy=disable_non_proxied_udp",
+      ];
+
+      const localArgs = [
+        "--no-sandbox",
+        "--disable-gpu",
+        "--enable-webgl",
+        "--unhandle-rejections=strict",
+        ...baseArgs,
+      ];
+
       browser = await puppeteer.launch({
-        headless: true,
-        // executablePath: `C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe`,
-        args: [
-          "--no-sandbox",
-          "--disable-gpu",
-          "--enable-webgl",
-          "--unhandle-rejections=strict",
-          `--proxy-server=${proxyUrl}`,
-          "--proxy-bypass-list=<-loopback>",
-          "--disable-quic",
-          "--force-webrtc-ip-handling-policy=disable_non_proxied_udp",
-        ],
+        headless: isVercel ? chromium.headless : true,
+        executablePath: isVercel
+          ? await chromium.executablePath()
+          : `C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe`,
+        args: isVercel ? [...chromium.args, ...baseArgs] : localArgs,
         defaultViewport: null,
       });
 
@@ -84,7 +58,10 @@ export class PuppeteerProvider {
         try {
           await browser.close();
         } catch (closeError) {
-          console.error("Failed to close browser after launch error:", closeError);
+          console.error(
+            "Failed to close browser after launch error:",
+            closeError,
+          );
         }
       }
       console.error(error);
@@ -126,9 +103,7 @@ export class PuppeteerProvider {
 
       const hrefs = [
         ...new Set(
-          await page.$$eval("a[href]", (anchors) =>
-            anchors.map((a) => a.href),
-          ),
+          await page.$$eval("a[href]", (anchors) => anchors.map((a) => a.href)),
         ),
       ];
 
@@ -139,7 +114,10 @@ export class PuppeteerProvider {
         try {
           await page.browser().close();
         } catch (closeError) {
-          console.error("Failed to close browser after crawl error:", closeError);
+          console.error(
+            "Failed to close browser after crawl error:",
+            closeError,
+          );
         }
       }
 
@@ -171,7 +149,6 @@ export class PuppeteerProvider {
         .map(({ name, value }) => `${name}=${value}`)
         .join("; ");
     }
-
 
     let response;
     try {
@@ -208,7 +185,10 @@ export class PuppeteerProvider {
       try {
         await fs.rm(filePath, { force: true });
       } catch (cleanupError) {
-        console.error(`Failed to remove partial download ${filePath}:`, cleanupError);
+        console.error(
+          `Failed to remove partial download ${filePath}:`,
+          cleanupError,
+        );
       }
       throw error;
     }
