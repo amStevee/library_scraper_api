@@ -9,7 +9,42 @@ import { outboundAccessService } from "../../network/outboundAccessProvider.js";
 import { normalizeFileName } from "../../../lib/utils.js";
 
 
-puppeteer.use(stealthPlugin());
+import chromeApp from 'puppeteer-extra-plugin-stealth/evasions/chrome.app/index.js';
+import chromeCsi from 'puppeteer-extra-plugin-stealth/evasions/chrome.csi/index.js';
+import chromeLoadTimes from 'puppeteer-extra-plugin-stealth/evasions/chrome.loadTimes/index.js';
+import chromeRuntime from 'puppeteer-extra-plugin-stealth/evasions/chrome.runtime/index.js';
+import defaultArgs from 'puppeteer-extra-plugin-stealth/evasions/defaultArgs/index.js';
+import iframeContentWindow from 'puppeteer-extra-plugin-stealth/evasions/iframe.contentWindow/index.js';
+import mediaCodecs from 'puppeteer-extra-plugin-stealth/evasions/media.codecs/index.js';
+import navigatorHardwareConcurrency from 'puppeteer-extra-plugin-stealth/evasions/navigator.hardwareConcurrency/index.js';
+import navigatorLanguages from 'puppeteer-extra-plugin-stealth/evasions/navigator.languages/index.js';
+import navigatorPermissions from 'puppeteer-extra-plugin-stealth/evasions/navigator.permissions/index.js';
+import navigatorPlugins from 'puppeteer-extra-plugin-stealth/evasions/navigator.plugins/index.js';
+import navigatorWebdriver from 'puppeteer-extra-plugin-stealth/evasions/navigator.webdriver/index.js';
+import sourceurl from 'puppeteer-extra-plugin-stealth/evasions/sourceurl/index.js';
+import userAgentOverride from 'puppeteer-extra-plugin-stealth/evasions/user-agent-override/index.js';
+import webglVendor from 'puppeteer-extra-plugin-stealth/evasions/webgl.vendor/index.js';
+import windowOuterdimensions from 'puppeteer-extra-plugin-stealth/evasions/window.outerdimensions/index.js';
+
+// CRITICAL: Must pass { enabledEvasions: new Set() } so puppeteer-extra doesn't dynamically require() them
+puppeteer.use(StealthPlugin({ enabledEvasions: new Set() }));
+
+puppeteer.use(chromeApp());
+puppeteer.use(chromeCsi());
+puppeteer.use(chromeLoadTimes());
+puppeteer.use(chromeRuntime());
+puppeteer.use(defaultArgs());
+puppeteer.use(iframeContentWindow());
+puppeteer.use(mediaCodecs());
+puppeteer.use(navigatorHardwareConcurrency());
+puppeteer.use(navigatorLanguages());
+puppeteer.use(navigatorPermissions());
+puppeteer.use(navigatorPlugins());
+puppeteer.use(navigatorWebdriver());
+puppeteer.use(sourceurl());
+puppeteer.use(userAgentOverride());
+puppeteer.use(webglVendor());
+puppeteer.use(windowOuterdimensions());
 
 export class PuppeteerProvider {
   connectionFailCount = 0;
