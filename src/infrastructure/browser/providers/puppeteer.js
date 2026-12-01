@@ -11,7 +11,6 @@ import chromium from "@sparticuz/chromium";
 import userPreferences from "puppeteer-extra-plugin-user-preferences";
 import userDataDir from "puppeteer-extra-plugin-user-data-dir";
 
-
 import chromeApp from "puppeteer-extra-plugin-stealth/evasions/chrome.app/index.js";
 import chromeCsi from "puppeteer-extra-plugin-stealth/evasions/chrome.csi/index.js";
 import chromeLoadTimes from "puppeteer-extra-plugin-stealth/evasions/chrome.loadTimes/index.js";
@@ -65,10 +64,7 @@ export class PuppeteerProvider {
       const isVercel = Boolean(process.env.VERCEL);
 
       const customArgs = [
-        "--no-sandbox",
-        "--disable-gpu",
-        "--enable-webgl",
-        "--unhandle-rejections=strict",
+        ...chromium.args,
         `--proxy-server=${proxyUrl}`,
         "--proxy-bypass-list=<-loopback>",
         "--disable-quic",
