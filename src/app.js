@@ -29,4 +29,6 @@ app.get("/health", (_, res) => {
   res.status(200).json({ success: true });
 });
 
+app.use((err, req, res, next) => {})
+
 export default app;
